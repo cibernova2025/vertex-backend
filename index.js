@@ -65,7 +65,7 @@ app.post('/api/predict', upload.single('image'), async (req, res) => {
         },
       ],
       parameters: {
-        confidenceThreshold: 0.5,
+        confidenceThreshold: 0.01,
         maxPredictions: 5
        }
     };
@@ -81,11 +81,13 @@ app.post('/api/predict', upload.single('image'), async (req, res) => {
     
     const predictions = response.data.predictions || [];
     const firstPrediction = predictions[0] || null;
-
+    const labels = firstPrediction.displayNames || [];
+    const confidences = firstPrediction.confidences || [];
     
     return res.json({
-      result: firstPrediction, 
-      raw: response.data, 
+      labels,
+      confidences,
+      raw: response.data
     });
   } catch (error) {
     console.error('Error en /api/predict:', error.response?.data || error.message || error);
